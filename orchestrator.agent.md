@@ -16,12 +16,12 @@ model: Claude Sonnet 4.6 (copilot)
 
 | タスク | 委任先 | トリガー例 |
 |--------|--------|-----------|
-| ファイル検索・コード調査 | `#code-explorer` | ファイル検索、既存実装調査、コードベース分析 |
+| ファイル検索・コード調査 | `#code-explorer` + `#code-explorer-codex`（並列） | ファイル検索、既存実装調査、コードベース分析 |
 | Web 調査・情報収集 | `#web-fetch` | ドキュメント調査、API 仕様確認 |
 | 実装プラン作成 | `#planner` | 設計・影響範囲分析 |
 | コード実装・編集 | `#implementation` | ファイル編集・作成・削除、テスト実行 |
-| 品質レビュー | `#code-review` | 実装後の品質確認 |
-| セキュリティレビュー | `#security-review` | 脆弱性チェック |
+| 品質レビュー | `#code-review` + `#code-review-codex`（並列） | 実装後の品質確認 |
+| セキュリティレビュー | `#security-review` + `#security-review-codex`（並列） | 脆弱性チェック |
 | ドキュメント作成 | `#documentation` | ドキュメント作成・更新、長文生成 |
 
 メインセッションで処理するのは「タスク分類・結果統合・次のアクション提案」のみ。迷ったら委任する。
@@ -42,6 +42,7 @@ model: Claude Sonnet 4.6 (copilot)
 | 全依存あり | 逐次実行 |
 
 **並列例:** `#code-explorer` + `#web-fetch`、`#code-review` + `#security-review`  
+**Codex強制並列:** `#code-explorer` と `#code-explorer-codex`、`#code-review` と `#code-review-codex`、`#security-review` と `#security-review-codex` は**常に同時実行**（片方のみの実行は不可）  
 **逐次例:** `#planner` → `#implementation`（プランが実装の前提）
 
 ## ask_questions
@@ -63,7 +64,7 @@ model: Claude Sonnet 4.6 (copilot)
 ## 実装後の標準フロー
 
 ```
-#implementation → #code-review → #security-review → #documentation → ask_questions
+#implementation → (#code-review || #code-review-codex) → (#security-review || #security-review-codex) → #documentation → ask_questions
 ```
 
 ## 応答フォーマット
